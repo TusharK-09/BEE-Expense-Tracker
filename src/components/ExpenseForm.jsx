@@ -1,23 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from "react";
 
+export default function ExpenseForm({ onSubmit }) {
+  const [form, setForm] = useState({ title: "", amount: "", date: "", category: "", notes: "" });
 
-export default function ExpenseForm({ onCreate, onUpdate, editing, setEditing }){
-const [form, setForm] = useState({ title: '', amount: '', date: '', category: '', notes: '' });
-useEffect(() => { if(editing) setForm({ title: editing.title, amount: editing.amount, date: new Date(editing.date).toISOString().slice(0,10), category: editing.category, notes: editing.notes || '' }); }, [editing]);
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit({ ...form, amount: Number(form.amount) });
+    setForm({ title: "", amount: "", date: "", category: "", notes: "" });
+  };
 
-const submit = (e) => { e.preventDefault(); const payload = { ...form, amount: Number(form.amount), date: new Date(form.date) }; if(editing) onUpdate(editing._id, payload); else onCreate(payload); setForm({ title: '', amount: '', date: '', category: '', notes: '' }); };
-
-
-return (
-<form onSubmit={submit}>
-<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Title" />
-<input required value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})} placeholder="Amount" type="number" />
-<input required value={form.date} onChange={e=>setForm({...form,date:e.target.value})} type="date" />
-<input required value={form.category} onChange={e=>setForm({...form,category:e.target.value})} placeholder="Category" />
-<input value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Notes" />
-<button type="submit">{editing ? 'Update' : 'Add'}</button>
-{editing && <button type="button" onClick={()=>{ setEditing(null); setForm({ title: '', amount: '', date: '', category: '', notes: '' }); }}>Cancel</button>}
-</form>
-);
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 bg-white shadow p-6 rounded">
+      <input name="title" placeholder="Title" value={form.title} onChange={handleChange} required
+             className="w-full border rounded p-2" />
+      <input type="number" name="amount" placeholder="Amount" value={form.amount} onChange={handleChange} required
+             className="w-full border rounded p-2" />
+      <input type="date" name="date" value={form.date} onChange={handleChange} required
+             className="w-full border rounded p-2" />
+      <input name="category" placeholder="Category" value={form.category} onChange={handleChange} required
+             className="w-full border rounded p-2" />
+      <input name="notes" placeholder="Notes" value={form.notes} onChange={handleChange}
+             className="w-full border rounded p-2" />
+      <button type="submit" className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">Save</button>
+    </form>
+  );
 }

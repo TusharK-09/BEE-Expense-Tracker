@@ -1,14 +1,11 @@
-import React from 'react';
-import ExpenseItem from './ExpenseItem';
-export default function ExpenseList({ expenses, onEdit, onDelete }){
-const total = expenses.reduce((s,e)=>s + (Number(e.amount)||0), 0);
-return (
-<div>
-<h3>Total: {total}</h3>
-{expenses.length === 0 && <p>No expenses</p>}
-<ul>
-{expenses.map(exp => <ExpenseItem key={exp._id} expense={exp} onEdit={onEdit} onDelete={onDelete} />)}
-</ul>
-</div>
-);
+import ExpenseItem from "./ExpenseItem";
+
+export default function ExpenseList({ expenses, onDelete }) {
+  if (!expenses.length) return <p className="text-gray-500">No expenses yet.</p>;
+
+  return (
+    <ul className="divide-y bg-white shadow rounded">
+      {expenses.map(e => <ExpenseItem key={e._id} expense={e} onDelete={onDelete} />)}
+    </ul>
+  );
 }
